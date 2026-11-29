@@ -1,8 +1,12 @@
 // Fastest Top-10 Word Counter — make.fun entry (harness program/v1, node22).
 //
-// Reads the case text from /input/<id>.in (the only file in /input) and writes
-// the 10 most frequent words to /output/<id>.out. Standard input is closed and
-// standard output is not read, so this program uses files only.
+// Reads the case text from <input>/<id>.in (the only file in <input>) and writes
+// the 10 most frequent words to <output>/<id>.out, where <input> and <output>
+// are $MAKEFUN_INPUT_DIR / $MAKEFUN_OUTPUT_DIR when the harness sets them
+// (the process driver passes its per-case directories that way; a container
+// sets them to /input and /output), defaulting to /input and /output.
+// Standard input is closed and standard output is not read, so this program
+// uses files only.
 //
 // A word is a maximal run of ASCII letters (a-z, A-Z). Words are compared
 // case-insensitively and printed in lower case; every other byte (digits,
@@ -21,10 +25,13 @@
 // are materialised as strings. No whole-input string copy, no regex.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const inputFiles = readdirSync("/input").filter((f) => f.endsWith(".in"));
+const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+const inputFiles = readdirSync(inputDir).filter((f) => f.endsWith(".in"));
 if (inputFiles.length > 0) {
   const id = inputFiles[0].slice(0, -3);
-  const buf = readFileSync(`/input/${inputFiles[0]}`);
+  const buf = readFileSync(`${inputDir}/${inputFiles[0]}`);
 
   type Ent = { start: number; end: number; count: number };
   const table = new Map<number, Ent[]>();
@@ -121,6 +128,6 @@ if (inputFiles.length > 0) {
 
   let out = "";
   for (const e of heap) out += `${buf.toString("latin1", e.start, e.end)} ${e.count}\n`;
-  mkdirSync("/output", { recursive: true });
-  writeFileSync(`/output/${id}.out`, out);
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(`${outputDir}/${id}.out`, out);
 }

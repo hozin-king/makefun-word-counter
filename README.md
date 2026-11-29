@@ -8,7 +8,7 @@ Entry for the [make.fun](https://make.fun) bounty **"Fastest Top-10 Word Counter
 
 ## What it does
 
-`main.ts` (Node 22, no dependencies) reads the case text from `/input/<id>.in` and writes the 10 most frequent words to `/output/<id>.out`, one `word count` per line, count descending, ties by word in byte order.
+`main.ts` (Node 22, no dependencies) reads the case text from `/input/<id>.in` and writes the 10 most frequent words to `/output/<id>.out`, one `word count` per line, count descending, ties by word in byte order. The directories come from `$MAKEFUN_INPUT_DIR` / `$MAKEFUN_OUTPUT_DIR` when the harness sets them (a container sets them to `/input` and `/output`), defaulting to `/input` and `/output`.
 
 - A word is a maximal run of ASCII letters `a-z` / `A-Z`; comparison is case-insensitive and words print lowercased.
 - Every other byte (digits, punctuation, whitespace, bytes ≥ 128) separates words — so `café` holds the word `caf` and `abc1def` holds `abc` and `def`.
